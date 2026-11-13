@@ -8,7 +8,7 @@ export const Route = createFileRoute("/protokoll")({ component: RouteComponent }
 function RouteComponent() {
   const pin = usePin();
   return (
-    <Page title="Protokoll" text="Was das KickTime-Team wann geändert hat.">
+    <Page title="Protokoll" stand={["log"]} text="Was das KickTime-Team wann geändert hat.">
       <LogSection pin={pin} />
     </Page>
   );

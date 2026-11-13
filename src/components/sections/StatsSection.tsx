@@ -1,11 +1,12 @@
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, RotateCcw } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Flag } from "@/components/team/Flag";
 import { teamDisplay } from "@/domain/labels";
 import { cn } from "@/lib/utils";
-import { fetchStats, type Stats, type StatsExt } from "@/services/admin";
+import { fetchStats, resetStats, type Stats, type StatsExt } from "@/services/admin";
 import { useCachedState, useLoadOnce } from "@/lib/page-cache";
-import { Card, Info } from "./shared";
+import { Card, ConfirmButton, Info } from "./shared";
+import { useAction } from "./use-action";
 
 const PLATFORM: Record<string, string> = {
   ios: "iPhone/iPad",
@@ -41,6 +42,7 @@ export function StatsSection({ pin }: { pin: string }) {
   useLoadOnce("stats", load);
 
   const ext = stats?.ext ?? null;
+  const { busy, run } = useAction();
 
   return (
     <div className="space-y-3 text-[13.5px]">
@@ -60,6 +62,33 @@ export function StatsSection({ pin }: { pin: string }) {
       </div>
 
       {ext ? <Usage ext={ext} push={stats?.push} /> : <BasicUsage stats={stats} />}
+
+      <Card
+        title="Vor dem Turnier"
+        text="Zählt die Testphase (du, Freunde, Vorschau) nicht mit: Statistik einmal auf null setzen. Mitteilungs-Abos, Tipprunden und Feedback bleiben."
+      >
+        <ConfirmButton
+          variant="danger-outline"
+          className="w-full"
+          icon={<RotateCcw />}
+          busy={busy === "reset"}
+          title="Statistik zurücksetzen?"
+          text="Alle Zähler (Nutzer, Tage, Geräte, Teams) beginnen wieder bei null. Das lässt sich nicht rückgängig machen."
+          confirm="Zurücksetzen"
+          onConfirm={async () => {
+            if (
+              await run(
+                "reset",
+                () => resetStats(pin),
+                (d) => `Statistik zurückgesetzt (${d.count} Geräte)`,
+              )
+            )
+              await load();
+          }}
+        >
+          Statistik zurücksetzen
+        </ConfirmButton>
+      </Card>
     </div>
   );
 }

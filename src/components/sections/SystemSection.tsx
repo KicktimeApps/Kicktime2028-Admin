@@ -10,6 +10,7 @@ import type { ThemeMode } from "@/lib/theme";
 import { APP_VERSION } from "@/lib/version";
 import { isBackendConfigured } from "@/services/supabase";
 import { useTeamStore } from "@/store/team-store";
+import { ClientErrorsCard, PinHint } from "./ClientErrorsCard";
 import { FaceIdCard } from "./FaceIdCard";
 import { ActionButton, Card, Info } from "./shared";
 import { useAction } from "./use-action";
@@ -23,6 +24,9 @@ export function SystemSection() {
   const { busy, run } = useAction();
   return (
     <div className="space-y-3 text-[13.5px]">
+      <PinHint />
+      <ClientErrorsCard />
+
       <Card
         title="Mitteilungen auf diesem Gerät"
         text="Für Warnungen des Wächters und neue Anträge. Danach unter Live-Daten oder Anträge dieses Gerät eintragen."
@@ -101,7 +105,7 @@ export function SystemSection() {
       </Card>
 
       <Card
-        title={`Fehlerprotokoll (${errors.length})`}
+        title={`Fehler in der Team-App (${errors.length})`}
         text="Fehler, die in der Team-App auf diesem Gerät aufgetreten sind."
         action={
           errors.length > 0 && (

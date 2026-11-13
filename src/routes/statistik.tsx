@@ -8,7 +8,11 @@ export const Route = createFileRoute("/statistik")({ component: RouteComponent }
 function RouteComponent() {
   const pin = usePin();
   return (
-    <Page title="Statistik" text="Wie viele die App nutzen – ohne persönliche Daten.">
+    <Page
+      title="Statistik"
+      stand={["stats"]}
+      text="Wie viele die App nutzen – ohne persönliche Daten."
+    >
       <StatsSection pin={pin} />
     </Page>
   );

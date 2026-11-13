@@ -4,7 +4,8 @@ import { LogoMark } from "@/components/layout/Logo";
 import { haptics } from "@/lib/haptics";
 import { usePinStore } from "@/lib/pin";
 import { cn } from "@/lib/utils";
-import { verifyPin } from "@/services/admin";
+import { primeCache } from "@/lib/page-cache";
+import { fetchPinInfo } from "@/services/admin";
 import { faceIdHint, faceIdSupported, loginWithFaceId } from "@/services/passkey";
 import { isBackendConfigured } from "@/services/supabase";
 
@@ -35,10 +36,12 @@ export function PinScreen() {
   const submit = async () => {
     if (value.length < 6 || busy) return;
     setBusy(true);
-    const ok = await verifyPin(value);
+    const res = await fetchPinInfo(value);
     setBusy(false);
-    if (ok) {
+    if (res.ok) {
       haptics.success();
+      // Kurze PIN → Hinweis unter System (`PinHint`).
+      primeCache({ pininfo: res.data }, []);
       unlock(value);
     } else {
       haptics.warn();

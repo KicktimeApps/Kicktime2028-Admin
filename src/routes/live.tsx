@@ -8,7 +8,11 @@ export const Route = createFileRoute("/live")({ component: RouteComponent });
 function RouteComponent() {
   const pin = usePin();
   return (
-    <Page title="Live-Daten" text="Wächter, Datenquellen und gespeicherte Ergebnisse.">
+    <Page
+      title="Live-Daten"
+      stand={["alerts", "live.config", "live.fixtures"]}
+      text="Wächter, Datenquellen und gespeicherte Ergebnisse."
+    >
       <LiveSection pin={pin} />
     </Page>
   );

@@ -8,7 +8,7 @@ export const Route = createFileRoute("/tipprunden_/$groupId")({ component: Route
 function RouteComponent() {
   const { groupId } = Route.useParams();
   return (
-    <Page title="Rundentabelle">
+    <Page title="Rundentabelle" stand={[`board:${groupId}`]}>
       <GroupBoardSection pin={usePin()} groupId={groupId} />
     </Page>
   );

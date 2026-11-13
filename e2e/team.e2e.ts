@@ -283,6 +283,7 @@ test("Startbildschirm lädt alles vor – danach lädt kein Bereich, nur auf Kno
     ["Live-Daten", "alerts"],
     ["Mitteilungen", "config"],
     ["System", "passkey_list"],
+    ["System", "client_errors"],
   ];
   // Alles genau einmal geladen – auch für die Übersicht kein zweiter Abruf.
   // (Anträge und Wächter fragen zusätzlich die Zähler der Navigation ab.)
@@ -301,5 +302,45 @@ test("Startbildschirm lädt alles vor – danach lädt kein Bereich, nur auf Kno
   await go(page, "Tipprunden");
   await page.getByRole("button", { name: "Aktualisieren" }).click();
   await expect.poll(() => count("groups")).toBe(2);
+  expect(errors).toEqual([]);
+});
+
+test("Korrektur festhalten: gilt auch, wenn die Quelle anderes meldet", async ({ page }) => {
+  const { calls } = await setup(page);
+  await unlock(page);
+  await go(page, "Korrektur");
+  const row = page.getByRole("listitem").filter({ hasText: "Wales" }).first();
+  await row.getByRole("switch", { name: "Korrektur festhalten" }).click();
+  await row.getByRole("button", { name: /live schalten/ }).click();
+  await expect
+    .poll(() => calls.find((c) => c.action === "set")?.body)
+    .toMatchObject({ matchId: "m01", locked: true });
+  await expect(page.getByText(/festgehalten/).first()).toBeVisible();
+});
+
+test("System: Fehler bei Nutzern, Hinweis auf kurze PIN und Stand der Daten", async ({
+  page,
+}, info) => {
+  const { errors } = await setup(page);
+  await unlock(page);
+  await go(page, "System");
+  await expect(page.getByRole("heading", { name: "PIN ist kurz" })).toBeVisible();
+  await expect(page.getByText("OpenLigaDB: HTTP 503")).toBeVisible();
+  await expect(page.getByText("TypeError: x is undefined")).toBeVisible();
+  await expect(page.getByText(/^Stand \d\d:\d\d$/)).toBeVisible();
+  await expectNoOverflow(page);
+  await shot(page, "system", info.project.name);
+  expect(errors).toEqual([]);
+});
+
+test("Statistik vor dem Turnier zurücksetzen", async ({ page }) => {
+  const { calls, errors } = await setup(page);
+  await unlock(page);
+  await go(page, "Statistik");
+  await expect(page.getByText(/^Stand \d\d:\d\d$/)).toBeVisible();
+  await page.getByRole("button", { name: "Statistik zurücksetzen" }).click();
+  await page.getByRole("button", { name: "Zurücksetzen" }).click();
+  await expect(page.getByText("Statistik zurückgesetzt (42 Geräte)")).toBeVisible();
+  expect(calls.filter((c) => c.action === "reset_stats")).toHaveLength(1);
   expect(errors).toEqual([]);
 });

@@ -10,7 +10,7 @@ function RouteComponent() {
   const pin = usePin();
   const refresh = useBadges((s) => s.refresh);
   return (
-    <Page title="Anträge" text="Entsperrungsanträge und überall Gesperrte.">
+    <Page title="Anträge" stand={["requests"]} text="Entsperrungsanträge und überall Gesperrte.">
       <RequestsSection pin={pin} onChange={() => void refresh()} />
     </Page>
   );

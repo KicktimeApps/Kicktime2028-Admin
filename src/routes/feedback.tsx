@@ -8,7 +8,7 @@ export const Route = createFileRoute("/feedback")({ component: RouteComponent })
 function RouteComponent() {
   const pin = usePin();
   return (
-    <Page title="Feedback" text="Rückmeldungen aus der App.">
+    <Page title="Feedback" stand={["feedback"]} text="Rückmeldungen aus der App.">
       <FeedbackSection pin={pin} />
     </Page>
   );

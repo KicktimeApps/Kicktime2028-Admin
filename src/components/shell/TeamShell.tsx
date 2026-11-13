@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { LogoMark } from "@/components/layout/Logo";
 import { useBadges } from "@/hooks/useBadges";
 import { usePinStore } from "@/lib/pin";
+import { useLoadedAt } from "@/lib/page-cache";
 import { cn } from "@/lib/utils";
 import { APP_VERSION } from "@/lib/version";
 import { NAV, TABS, type NavItem } from "./nav";
@@ -175,9 +176,12 @@ export function Page({
   text,
   action,
   wide,
+  stand,
   children,
 }: {
   title: string;
+  /** Bereiche (Schlüssel im Seiten-Speicher), deren Ladezeit „Stand 14:32“ zeigt. */
+  stand?: string[];
   text?: ReactNode;
   action?: ReactNode;
   /** Volle Breite (Dashboard) statt schmaler Lesespalte. */
@@ -192,10 +196,28 @@ export function Page({
             {title}
           </h1>
           {text && <p className="mt-0.5 text-[13.5px] text-muted-foreground">{text}</p>}
+          {stand && <Stand keys={stand} />}
         </div>
         {action}
       </div>
       {children}
     </div>
+  );
+}
+
+/** „Stand 14:32“ – wann die Daten der Seite zuletzt vom Server kamen. */
+function Stand({ keys }: { keys: string[] }) {
+  const at = useLoadedAt(keys);
+  if (at === null) return null;
+  const d = new Date(at);
+  const today = d.toDateString() === new Date().toDateString();
+  const time = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  return (
+    <p className="mt-0.5 text-[12px] tabular text-muted-foreground/80">
+      Stand{" "}
+      {today
+        ? time
+        : `${d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}, ${time}`}
+    </p>
   );
 }

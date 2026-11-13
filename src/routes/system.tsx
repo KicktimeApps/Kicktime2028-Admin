@@ -6,7 +6,11 @@ export const Route = createFileRoute("/system")({ component: RouteComponent });
 
 function RouteComponent() {
   return (
-    <Page title="System" text="Mitteilungen, Darstellung und dieses Gerät.">
+    <Page
+      title="System"
+      stand={["clienterrors"]}
+      text="Mitteilungen, Darstellung und dieses Gerät."
+    >
       <SystemSection />
     </Page>
   );

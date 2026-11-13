@@ -4,6 +4,7 @@ import { getDeviceId } from "@/lib/device-id";
 import { primeCache } from "@/lib/page-cache";
 import {
   fetchAlerts,
+  fetchClientErrors,
   fetchConfig,
   fetchFeedback,
   fetchGlobalBans,
@@ -56,6 +57,7 @@ async function load(pin: string, onProgress: (done: number, total: number) => vo
     device: teamDevice(pin, getDeviceId(), ""),
     passkeys: listPasskeys(pin),
     fixtures: fetchServerFixtures(pin),
+    errors: fetchClientErrors(pin),
   };
   const total = Object.keys(all).length;
   onProgress(0, total);
@@ -72,6 +74,7 @@ async function load(pin: string, onProgress: (done: number, total: number) => vo
     device: await all.device,
     passkeys: await all.passkeys,
     fixtures: await all.fixtures,
+    errors: await all.errors,
   };
 
   const values: Record<string, unknown> = {};
@@ -106,6 +109,10 @@ async function load(pin: string, onProgress: (done: number, total: number) => vo
   if (r.passkeys.ok) {
     values.passkeys = r.passkeys.data.data;
     loaded.push("passkeys");
+  }
+  if (r.errors.ok) {
+    values.clienterrors = r.errors.data.rows ?? null;
+    loaded.push("clienterrors");
   }
   const fx = serverFixturesOf(r.fixtures);
   if (fx) {

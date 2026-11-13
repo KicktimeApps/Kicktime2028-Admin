@@ -85,6 +85,11 @@ Server: Sie nutzt **dasselbe Supabase-Projekt und dieselben Edge Functions** (`a
 - **Tipp-Sperre vergleichen (ab 1.3.0):** Live-Daten → Status lädt die Anstoßzeiten des Servers
   (`fixtures_list`, KickTime 2.18.0) und zeigt Abweichungen zu den Zeiten der App
   (`fixtureDiffs` in `match-format.ts`); „Anstoßzeiten abgleichen“ übernimmt sie und vergleicht neu.
+- **Ab 1.5.0 (Server: KickTime 2.19.0):** Korrektur → Schalter „Festhalten“ (`locked`), System →
+  „Fehler bei Nutzern“ (`client_errors`, vorgeladen) und Hinweis „PIN ist kurz“ (`weakPin` aus
+  `verify` beim Entsperren, `pininfo`), Statistik → „Statistik zurücksetzen“ (`reset_stats`).
+  Seiten zeigen „Stand hh:mm“ (`Page stand={[…]}` mit den Schlüsseln aus `useLoadOnce`;
+  Zeiten in `lib/page-cache.ts`, `markLoaded` für Bereiche mit mehreren Schlüsseln).
 - **Zähler** in der Navigation (offene Anträge, aktive Wächter-Probleme): `hooks/useBadges.ts`,
   alle 2 Minuten.
 - **Live-Daten:** `hooks/useLiveEngine.ts` (rund um Spiele jede Minute, sonst alle 5 Min.).

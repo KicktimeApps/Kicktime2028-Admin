@@ -5,7 +5,7 @@ import { getDeviceId } from "@/lib/device-id";
 import { fetchConfig, fetchStats, saveAnnouncement, sendBroadcast } from "@/services/admin";
 import { refreshAnnouncement, type Announcement } from "@/services/announcement";
 import { useTeamStore } from "@/store/team-store";
-import { useCachedState, useLoadOnce } from "@/lib/page-cache";
+import { markLoaded, useCachedState, useLoadOnce } from "@/lib/page-cache";
 import { bannerFormOf } from "./section-forms";
 import { ActionButton, Card, ConfirmButton } from "./shared";
 import { fmtTime, useAction } from "./use-action";
@@ -44,6 +44,7 @@ export function MessagesSection({ pin }: { pin: string }) {
       setText(f.text);
       setTone(f.tone);
       setUntil(f.until);
+      markLoaded("messages");
     }
     if (stats.ok) setSubs(stats.data.push?.subscriptions ?? null);
   }, [pin, setCurrent, setSubs, setText, setTone, setUntil]);

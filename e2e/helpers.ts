@@ -9,7 +9,27 @@ const iso = (minAgo: number) => new Date(NOW.getTime() - minAgo * 60_000).toISOS
 
 /** Antworten der Edge Function „admin“ je Aktion. */
 export const ADMIN: Record<string, unknown> = {
-  verify: { ok: true },
+  // Test-PIN hat 6 Zeichen → der Server rät zu einer längeren.
+  verify: { ok: true, weakPin: true },
+  client_errors: {
+    rows: [
+      {
+        id: 2,
+        category: "api",
+        message: "OpenLigaDB: HTTP 503",
+        app_version: "2.19.0",
+        created_at: iso(5),
+      },
+      {
+        id: 1,
+        category: "render",
+        message: "TypeError: x is undefined",
+        app_version: "2.18.0",
+        created_at: iso(90),
+      },
+    ],
+  },
+  reset_stats: { ok: true, count: 42 },
   stats: {
     online: 12,
     day: 140,

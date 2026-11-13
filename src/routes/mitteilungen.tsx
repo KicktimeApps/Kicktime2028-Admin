@@ -8,7 +8,7 @@ export const Route = createFileRoute("/mitteilungen")({ component: RouteComponen
 function RouteComponent() {
   const pin = usePin();
   return (
-    <Page title="Mitteilungen" text="Hinweis in der App und Push an alle.">
+    <Page title="Mitteilungen" stand={["messages"]} text="Hinweis in der App und Push an alle.">
       <MessagesSection pin={pin} />
     </Page>
   );

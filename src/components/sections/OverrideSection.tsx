@@ -1,8 +1,9 @@
-import { Minus, Plus, Trash2, Zap } from "lucide-react";
+import { Lock, Minus, Plus, Trash2, Zap } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Segmented } from "@/components/common/Segmented";
 import { Flag } from "@/components/team/Flag";
+import { Switch } from "@/components/ui/switch";
 import { teamDisplay } from "@/domain/labels";
 import {
   resultSignature,
@@ -100,6 +101,8 @@ export function OverrideSection({ pin }: { pin: string }) {
       <p className="text-[12.5px] text-muted-foreground">
         OpenLigaDB gibt vor. Eine Korrektur überbrückt nur, wenn die Quelle hängt: Sobald dort ein
         neuer Stand ankommt (z. B. das Tor oder das Spielende), gilt automatisch wieder OpenLigaDB.
+        Nur wenn die Quelle nachweislich falsch ist: „Festhalten“ – dann gilt die Korrektur, bis du
+        sie entfernst.
       </p>
       <input
         type="search"
@@ -172,6 +175,7 @@ function OverrideRow({ pin, matchId }: { pin: string; matchId: string }) {
   const m = useMatchStore((s) => s.tournament.matches.find((x) => x.id === matchId))!;
   const apiResult = useMatchStore((s) => s.apiResults[matchId]);
   const hasOverride = useMatchStore((s) => !!s.adminResults[matchId]);
+  const wasLocked = useMatchStore((s) => !!s.adminResults[matchId]?.locked);
   const details = useSourceDetails((s) => s.details);
   const [status, setStatus] = useState<MatchStatus>(m.status);
   const [home, setHome] = useState(m.score?.home ?? 0);
@@ -180,6 +184,7 @@ function OverrideRow({ pin, matchId }: { pin: string; matchId: string }) {
     m.penalties ? [m.penalties.home, m.penalties.away] : [0, 0],
   );
   const [phase, setPhase] = useState<LivePhase>(m.phase ?? "first");
+  const [locked, setLocked] = useState(wasLocked);
   const [busy, setBusy] = useState(false);
   const a = teamDisplay(m.home, m.slotHome);
   const b = teamDisplay(m.away, m.slotAway);
@@ -213,7 +218,7 @@ function OverrideRow({ pin, matchId }: { pin: string; matchId: string }) {
         <span className="truncate">{b.name}</span>
         <span className="ml-auto shrink-0 text-[11px] font-normal text-muted-foreground">
           {m.status === "live" ? "● live" : STATUS_LABEL[m.status]}
-          {m.source === "admin" && " · korrigiert"}
+          {m.source === "admin" && (wasLocked ? " · festgehalten" : " · korrigiert")}
         </span>
       </div>
       <div className="flex justify-between gap-2 text-[11px] text-muted-foreground">
@@ -263,6 +268,17 @@ function OverrideRow({ pin, matchId }: { pin: string; matchId: string }) {
           <Stepper value={pens[1]} onChange={(v) => setPens([pens[0], v])} label="Elfmeter Gast" />
         </div>
       )}
+      <label className="flex items-center gap-2 rounded-lg bg-subtle px-2.5 py-2 text-[12.5px]">
+        <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+        <span className="flex-1">
+          <span className="font-semibold">Festhalten</span>
+          <span className="text-muted-foreground">
+            {" "}
+            – gilt auch, wenn die Quelle anderes meldet
+          </span>
+        </span>
+        <Switch checked={locked} onCheckedChange={setLocked} aria-label="Korrektur festhalten" />
+      </label>
       <div className="flex gap-2">
         <button
           type="button"
@@ -279,8 +295,9 @@ function OverrideRow({ pin, matchId }: { pin: string; matchId: string }) {
                   pensAway: withPens ? pens[1] : null,
                   phase: status === "live" ? phase : null,
                   sourceSig: resultSignature(apiResult),
+                  ...(locked && { locked: true }),
                 }),
-              "Live geschaltet ⚡",
+              locked ? "Live geschaltet und festgehalten 🔒" : "Live geschaltet ⚡",
               `${a.name} ${home}:${away} ${b.name}`,
             )
           }
