@@ -90,6 +90,9 @@ Server: Sie nutzt **dasselbe Supabase-Projekt und dieselben Edge Functions** (`a
   `verify` beim Entsperren, `pininfo`), Statistik → „Statistik zurücksetzen“ (`reset_stats`).
   Seiten zeigen „Stand hh:mm“ (`Page stand={[…]}` mit den Schlüsseln aus `useLoadOnce`;
   Zeiten in `lib/page-cache.ts`, `markLoaded` für Bereiche mit mehreren Schlüsseln).
+- **Ab 1.6.0 (Server: KickTime 2.20.0):** Statistik zeigt App-Starts ohne Kennung (`StatsExt.starts`,
+  `tipDevices`); „Gerade online“ und „Nutzer pro Tag“ gibt es nicht mehr – nicht wieder einbauen
+  (bräuchte eine Einwilligung). Die alte Ansicht bleibt nur, solange das SQL-Update fehlt.
 - **Zähler** in der Navigation (offene Anträge, aktive Wächter-Probleme): `hooks/useBadges.ts`,
   alle 2 Minuten.
 - **Live-Daten:** `hooks/useLiveEngine.ts` (rund um Spiele jede Minute, sonst alle 5 Min.).

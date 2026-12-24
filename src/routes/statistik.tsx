@@ -11,7 +11,7 @@ function RouteComponent() {
     <Page
       title="Statistik"
       stand={["stats"]}
-      text="Wie viele die App nutzen – ohne persönliche Daten."
+      text="Wie oft die App geöffnet wird – ohne persönliche Daten."
     >
       <StatsSection pin={pin} />
     </Page>

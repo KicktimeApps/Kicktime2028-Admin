@@ -338,9 +338,10 @@ test("Statistik vor dem Turnier zurücksetzen", async ({ page }) => {
   await unlock(page);
   await go(page, "Statistik");
   await expect(page.getByText(/^Stand \d\d:\d\d$/)).toBeVisible();
+  await expect(page.getByText("App-Starts pro Tag")).toBeVisible();
   await page.getByRole("button", { name: "Statistik zurücksetzen" }).click();
   await page.getByRole("button", { name: "Zurücksetzen" }).click();
-  await expect(page.getByText("Statistik zurückgesetzt (42 Geräte)")).toBeVisible();
+  await expect(page.getByText("Statistik zurückgesetzt")).toBeVisible();
   expect(calls.filter((c) => c.action === "reset_stats")).toHaveLength(1);
   expect(errors).toEqual([]);
 });

@@ -100,9 +100,17 @@ export function OverviewSection({ pin }: { pin: string }) {
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Kpi
-            label="Gerade online"
-            value={ext ? fmtNum(ext.online) : data.stats ? fmtNum(data.stats.online) : "–"}
-            hint="letzte 10 Minuten"
+            label={ext?.starts ? "Geräte in Tipprunden" : "Gerade online"}
+            value={
+              ext?.starts
+                ? fmtNum(ext.tipDevices ?? 0)
+                : ext
+                  ? fmtNum(ext.online)
+                  : data.stats
+                    ? fmtNum(data.stats.online)
+                    : "–"
+            }
+            hint={ext?.starts ? "machen gerade mit" : "letzte 10 Minuten"}
           />
           <ActiveToday ext={ext} fallback={data.stats?.day} />
           <Kpi
@@ -312,7 +320,7 @@ function ActiveToday({ ext, fallback }: { ext: StatsExt | null; fallback?: numbe
   const delta = yesterday ? Math.round(((ext.today - yesterday) / yesterday) * 100) : null;
   return (
     <Kpi
-      label="Aktiv heute"
+      label={ext.starts ? "App-Starts heute" : "Aktiv heute"}
       value={fmtNum(ext.today)}
       to="/statistik"
       trend={<Sparkline values={ext.daily.map((d) => d.count)} />}
@@ -516,7 +524,7 @@ function UsagePanel({ ext, className }: { ext: StatsExt | null; className?: stri
   if (!ext || ext.daily.length === 0)
     return (
       <Panel
-        title="Nutzer pro Tag"
+        title={ext && !ext.starts ? "Nutzer pro Tag" : "App-Starts pro Tag"}
         className={className}
         action={<PanelLink to="/statistik">Statistik</PanelLink>}
       >
@@ -536,7 +544,7 @@ function UsagePanel({ ext, className }: { ext: StatsExt | null; className?: stri
   const shown = active ?? daily.length - 1;
   return (
     <Panel
-      title="Nutzer pro Tag"
+      title={ext && !ext.starts ? "Nutzer pro Tag" : "App-Starts pro Tag"}
       className={className}
       action={<PanelLink to="/statistik">Statistik</PanelLink>}
     >
@@ -545,7 +553,9 @@ function UsagePanel({ ext, className }: { ext: StatsExt | null; className?: stri
           <div className="text-[11px] text-muted-foreground">{fmtDay(daily[shown].day, true)}</div>
           <div className="text-[22px] font-semibold leading-tight">
             {fmtNum(daily[shown].count)}{" "}
-            <span className="text-[13px] font-normal text-muted-foreground">Geräte</span>
+            <span className="text-[13px] font-normal text-muted-foreground">
+              {ext.starts ? "Starts" : "Geräte"}
+            </span>
           </div>
         </div>
         <div>
@@ -577,7 +587,7 @@ function UsagePanel({ ext, className }: { ext: StatsExt | null; className?: stri
           <div
             className="relative flex h-36 items-end gap-[2px]"
             role="img"
-            aria-label={`Nutzer pro Tag: ${daily.map((d) => `${fmtDay(d.day)} ${d.count}`).join(", ")}`}
+            aria-label={`Verlauf pro Tag: ${daily.map((d) => `${fmtDay(d.day)} ${d.count}`).join(", ")}`}
             onMouseLeave={() => setActive(null)}
           >
             {daily.map((d, i) => (

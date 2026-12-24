@@ -127,6 +127,7 @@ export function PinScreen() {
             </button>
             <p className="mt-4 text-[12px] text-muted-foreground">
               Die PIN wird nicht gespeichert. Nach 30 Minuten ohne Bedienung sperrt sich die App.
+              Gegen Durchprobieren merkt sich der Server die IP-Adresse, höchstens zwei Tage.
             </p>
           </>
         )}

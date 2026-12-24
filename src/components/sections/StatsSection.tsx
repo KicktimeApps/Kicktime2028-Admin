@@ -48,7 +48,7 @@ export function StatsSection({ pin }: { pin: string }) {
     <div className="space-y-3 text-[13.5px]">
       <div className="flex items-start gap-2">
         <p className="flex-1 text-[12.5px] text-muted-foreground">
-          Gezählt wird jedes Gerät, das die App wirklich benutzt – mit oder ohne Mitteilungen. Bots,
+          Gezählt werden App-Starts – ohne Kennung, deshalb nicht nach Personen. Bots,
           Link-Vorschauen und automatisierte Browser zählen nicht.
         </p>
         <button
@@ -61,7 +61,13 @@ export function StatsSection({ pin }: { pin: string }) {
         </button>
       </div>
 
-      {ext ? <Usage ext={ext} push={stats?.push} /> : <BasicUsage stats={stats} />}
+      {ext?.starts ? (
+        <Starts ext={ext} push={stats?.push} />
+      ) : ext ? (
+        <Usage ext={ext} push={stats?.push} />
+      ) : (
+        <BasicUsage stats={stats} />
+      )}
 
       <Card
         title="Vor dem Turnier"
@@ -73,23 +79,53 @@ export function StatsSection({ pin }: { pin: string }) {
           icon={<RotateCcw />}
           busy={busy === "reset"}
           title="Statistik zurücksetzen?"
-          text="Alle Zähler (Nutzer, Tage, Geräte, Teams) beginnen wieder bei null. Das lässt sich nicht rückgängig machen."
+          text="Alle Zähler beginnen wieder bei null. Das lässt sich nicht rückgängig machen."
           confirm="Zurücksetzen"
           onConfirm={async () => {
-            if (
-              await run(
-                "reset",
-                () => resetStats(pin),
-                (d) => `Statistik zurückgesetzt (${d.count} Geräte)`,
-              )
-            )
-              await load();
+            if (await run("reset", () => resetStats(pin), "Statistik zurückgesetzt")) await load();
           }}
         >
           Statistik zurücksetzen
         </ConfirmButton>
       </Card>
     </div>
+  );
+}
+
+/** Ab KickTime 2.20.0: App-Starts ohne Kennung (SQL-Update „Statistik ohne Kennung“). */
+function Starts({ ext, push }: { ext: StatsExt; push?: Stats["push"] }) {
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <Info label="Heute" value={String(ext.today)} hint="App-Starts" />
+        <Info label="7 Tage" value={String(ext.week)} hint="App-Starts" />
+        <Info label="30 Tage" value={String(ext.month)} hint="App-Starts" />
+        <Info label="Gesamt" value={String(ext.total)} hint="App-Starts" />
+      </div>
+
+      <Card title="App-Starts pro Tag" text="Letzte 14 Tage.">
+        <DailyBars daily={ext.daily} unit={["Start", "Starts"]} />
+      </Card>
+
+      <Card title="Geräte und Versionen" text="App-Starts der letzten 30 Tage.">
+        <Distribution title="Geräte" data={ext.platforms} labels={PLATFORM} />
+        <Distribution
+          title="App-Versionen"
+          data={Object.fromEntries(
+            ext.versions.map((v) => [v.version === "?" ? "unbekannt" : `v${v.version}`, v.count]),
+          )}
+        />
+      </Card>
+
+      <Card title="Mitmachen">
+        <div className="grid grid-cols-2 gap-2">
+          <Info label="In Tipprunden" value={String(ext.tipDevices ?? 0)} hint="Geräte" />
+          <Info label="Mitteilungs-Abos" value={String(push?.subscriptions ?? 0)} />
+          <Info label="Erinnerungen geplant" value={String(push?.upcoming ?? 0)} />
+          <Info label="Gesendet in 24 h" value={String(push?.sent24h ?? 0)} />
+        </div>
+      </Card>
+    </>
   );
 }
 
@@ -108,7 +144,7 @@ function Usage({ ext, push }: { ext: StatsExt; push?: Stats["push"] }) {
       </div>
 
       <Card title="Nutzer pro Tag" text="Verschiedene Geräte je Tag, letzte 14 Tage.">
-        <DailyBars daily={ext.daily} />
+        <DailyBars daily={ext.daily} unit={["Gerät", "Geräte"]} />
       </Card>
 
       <Card title="Wie die App genutzt wird" text="Bezogen auf alle Geräte der letzten 30 Tage.">
@@ -177,7 +213,7 @@ function BasicUsage({ stats }: { stats: Stats | null }) {
 }
 
 /** Säulen je Tag – Wert beim Antippen/Überfahren, Höchstwert und heute beschriftet. */
-function DailyBars({ daily }: { daily: StatsExt["daily"] }) {
+function DailyBars({ daily, unit }: { daily: StatsExt["daily"]; unit: [string, string] }) {
   const [active, setActive] = useState<number | null>(null);
   const max = Math.max(1, ...daily.map((d) => d.count));
   const peak = daily.reduce((best, d, i) => (d.count > daily[best].count ? i : best), 0);
@@ -194,13 +230,13 @@ function DailyBars({ daily }: { daily: StatsExt["daily"] }) {
       <div className="mb-2 flex items-baseline justify-between text-[12.5px]">
         <span className="text-muted-foreground">{fmt(daily[shown].day)}</span>
         <span className="font-semibold tabular">
-          {daily[shown].count} {daily[shown].count === 1 ? "Gerät" : "Geräte"}
+          {daily[shown].count} {daily[shown].count === 1 ? unit[0] : unit[1]}
         </span>
       </div>
       <div
         className="flex h-28 items-end gap-[2px] border-b border-border"
         role="img"
-        aria-label={`Nutzer pro Tag: ${daily.map((d) => `${fmt(d.day)} ${d.count}`).join(", ")}`}
+        aria-label={`${unit[1]} pro Tag: ${daily.map((d) => `${fmt(d.day)} ${d.count}`).join(", ")}`}
         onMouseLeave={() => setActive(null)}
       >
         {daily.map((d, i) => (

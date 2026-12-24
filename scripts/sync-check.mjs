@@ -22,6 +22,7 @@ const SHARED_FILES = [
   "src/services/supabase.ts",
   "src/public-config.ts",
   "src/lib/device-id.ts",
+  "src/lib/session-id.ts",
   "src/lib/error-log.ts",
   "src/lib/haptics.ts",
   "src/lib/theme.ts",
